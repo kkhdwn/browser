@@ -7,19 +7,32 @@ This build stores passwords in that local database, so stop deleting it
 on startup (it would otherwise wipe saved passwords on every restart).
 ---
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 4d70dcc..625a8a4 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2595,13 +2595,6 @@
+@@ -2865,25 +2865,6 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
    profile_prefs->ClearPref(kObsoletePasswordsUseUPMLocalAndSeparateStores);
    profile_prefs->ClearPref(kObsoleteEmptyProfileStoreLoginDatabase);
    profile_prefs->ClearPref(kObsoleteUpmAutoExportCsvNeedsDeletion);
--  base::DeleteFile(profile_path.Append(FILE_PATH_LITERAL("Login Data")));
--  base::DeleteFile(
--      profile_path.Append(FILE_PATH_LITERAL("Login Data For Account")));
--  base::DeleteFile(
--      profile_path.Append(FILE_PATH_LITERAL("Login Data-journal")));
--  base::DeleteFile(
--      profile_path.Append(FILE_PATH_LITERAL("Login Data For Account-journal")));
+-  // Blocking is disallowed on the UI thread after browser startup, and a
+-  // profile can be loaded after that (e.g. a second profile), so delete the
+-  // obsolete files in the background.
+-  base::ThreadPool::PostTask(
+-      FROM_HERE,
+-      {base::MayBlock(), base::TaskPriority::BEST_EFFORT,
+-       base::TaskShutdownBehavior::CONTINUE_ON_SHUTDOWN},
+-      base::BindOnce(
+-          [](const base::FilePath& profile_path) {
+-            base::DeleteFile(
+-                profile_path.Append(FILE_PATH_LITERAL("Login Data")));
+-            base::DeleteFile(profile_path.Append(
+-                FILE_PATH_LITERAL("Login Data For Account")));
+-            base::DeleteFile(
+-                profile_path.Append(FILE_PATH_LITERAL("Login Data-journal")));
+-            base::DeleteFile(profile_path.Append(
+-                FILE_PATH_LITERAL("Login Data For Account-journal")));
+-          },
+-          profile_path));
  #endif  // BUILDFLAG(IS_ANDROID)
  
    // Added 09/2025.

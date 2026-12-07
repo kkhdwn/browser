@@ -5,47 +5,11 @@ reload) as a fixed, non-scrolling footer at the bottom of the menu instead
 of the first scrollable list item.
 
 ---
-diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java
---- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java
-+++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java
-@@ -6,6 +6,7 @@
- 
- import android.content.Context;
- import android.graphics.Rect;
-+import android.view.LayoutInflater;
- import android.view.View;
- 
- import org.chromium.base.Callback;
-@@ -14,6 +15,8 @@
- import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
-+import org.chromium.chrome.browser.ui.appmenu.internal.R;
- import org.chromium.ui.base.WindowAndroid;
- import org.chromium.ui.hierarchicalmenu.HierarchicalMenuController.SubmenuHeaderFactory;
-+import org.chromium.ui.modelutil.PropertyModel;
- 
- import java.util.function.Supplier;
- 
-@@ -70,4 +72,15 @@
-     public static void setExceptionReporter(Callback<Throwable> reporter) {
-         AppMenuCoordinatorImpl.setExceptionReporter(reporter);
-     }
-+
-+    /**
-+     * Inflates and binds the app-menu icon row. Used by the tabbed delegate to render the row as
-+     * a fixed (non-scrolling) footer, since {@link AppMenuItemViewBinder} is package-private.
-+     */
-+    public static View createIconRowView(Context context, PropertyModel model) {
-+        View view = LayoutInflater.from(context).inflate(R.layout.icon_row_menu_item, null);
-+        AppMenuItemViewBinder.bindIconRowItem(
-+                model, view, AppMenuItemProperties.ADDITIONAL_ICONS);
-+        return view;
-+    }
- }
-
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
+index e9e78b6..8a93be1 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
-@@ -148,6 +148,7 @@
+@@ -149,6 +149,7 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
      private CallbackController mCallbackController = new CallbackController();
      protected final NullableObservableSupplier<BookmarkModel> mBookmarkModelSupplier;
      private @Nullable ModelList mModelList;
@@ -53,7 +17,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/App
      private int mReadAloudPos;
      protected @Nullable Runnable mReadAloudAppMenuResetter;
      private boolean mHasReadAloudInserted;
-@@ -877,21 +878,20 @@
+@@ -874,21 +875,20 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
      public void loadingStateChanged(boolean isLoading) {
          if (mModelList == null) return;
  
@@ -89,20 +53,20 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/App
                  }
              }
          }
-
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
+index 4cc1c7f..dbf8d7c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-@@ -70,6 +70,8 @@
- import org.chromium.chrome.browser.toolbar.menu_button.MenuItemState;
+@@ -76,6 +76,8 @@ import org.chromium.chrome.browser.toolbar.menu_button.MenuItemState;
  import org.chromium.chrome.browser.toolbar.top.ToolbarUtils;
+ import org.chromium.chrome.browser.ttc.TtcSessionCoordinator;
  import org.chromium.chrome.browser.ui.appmenu.AppMenuDelegate;
 +import org.chromium.chrome.browser.ui.appmenu.AppMenuClickHandler;
 +import org.chromium.chrome.browser.ui.appmenu.AppMenuCoordinatorFactory;
  import org.chromium.chrome.browser.ui.appmenu.AppMenuHandler;
  import org.chromium.chrome.browser.ui.appmenu.AppMenuItemProperties;
  import org.chromium.chrome.browser.ui.default_browser_promo.DefaultBrowserPromoUtils;
-@@ -311,27 +313,6 @@
+@@ -318,27 +320,6 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
          final boolean isFileScheme = url.getScheme().equals(UrlConstants.FILE_SCHEME);
          final boolean isContentScheme = url.getScheme().equals(UrlConstants.CONTENT_SCHEME);
  
@@ -130,7 +94,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
          mUpdateMenuItemVisible = shouldShowUpdateMenuItem();
          Profile profile = getProfileFromTabModel();
          if (mUpdateMenuItemVisible) {
-@@ -1489,6 +1470,32 @@
+@@ -1525,6 +1506,32 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
          return shouldShowIconRow;
      }
  
@@ -163,3 +127,41 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tab
      private boolean shouldShowFindInPageItem(@Nullable Tab currentTab) {
          return currentTab != null
                  && (shouldShowWebContentsDependentMenuItem(currentTab)
+diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java
+index 5972de9..1985ee0 100644
+--- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java
++++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenuCoordinatorFactory.java
+@@ -6,14 +6,17 @@ package org.chromium.chrome.browser.ui.appmenu;
+ 
+ import android.content.Context;
+ import android.graphics.Rect;
++import android.view.LayoutInflater;
+ import android.view.View;
+ 
+ import org.chromium.base.Callback;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
+ import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
++import org.chromium.chrome.browser.ui.appmenu.internal.R;
+ import org.chromium.ui.base.WindowAndroid;
+ import org.chromium.ui.hierarchicalmenu.HierarchicalMenuController.SubmenuHeaderFactory;
++import org.chromium.ui.modelutil.PropertyModel;
+ 
+ import java.util.function.Supplier;
+ 
+@@ -70,4 +73,15 @@ public class AppMenuCoordinatorFactory {
+     public static void setExceptionReporter(Callback<Throwable> reporter) {
+         AppMenuCoordinatorImpl.setExceptionReporter(reporter);
+     }
++
++    /**
++     * Inflates and binds the app-menu icon row. Used by the tabbed delegate to render the row as
++     * a fixed (non-scrolling) footer, since {@link AppMenuItemViewBinder} is package-private.
++     */
++    public static View createIconRowView(Context context, PropertyModel model) {
++        View view = LayoutInflater.from(context).inflate(R.layout.icon_row_menu_item, null);
++        AppMenuItemViewBinder.bindIconRowItem(
++                model, view, AppMenuItemProperties.ADDITIONAL_ICONS);
++        return view;
++    }
+ }

@@ -3,13 +3,13 @@ Subject: [PATCH] Do not force-enable the experimental Android GPU sandbox
 
 ---
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index bb7f9dd..eeb4a91 100644
+index ff54991..2c19715 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -175,10 +175,9 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
-   // factors.
-   feature_overrides.EnableFeature(
-       autofill::features::kAutofillAndroidDesktopSuppressAccessoryOnEmpty);
+@@ -172,10 +172,9 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+   // Enable V8 optimizations for high-end Android Desktop devices.
+   // TODO(crbug.com/425860368): Remove when the feature is stable.
+   feature_overrides.EnableFeature(features::kV8AndroidDesktopHighEndConfig);
 -  // TODO(crbug.com/445446479): Remove when rollout is complete to all form
 -  // factors.
 -  feature_overrides.EnableFeature(
@@ -17,6 +17,6 @@ index bb7f9dd..eeb4a91 100644
 +  // The experimental Android GPU sandbox is not enabled in this build: the GPU
 +  // process fails to start with it on some Android 12 devices, and Chromium
 +  // treats a GPU process launch failure as fatal on Android.
-   // Bypass the WebAudio output buffer, to reduce audio latency.
-   // TODO(crbug.com/436988695): Remove when the long term solution is
-   // implemented.
+   // TODO(crbug.com/437004266): Remove when the feature is stable.
+   feature_overrides.EnableFeature(
+       features::kAlwaysUseAudioManagerOutputFramesPerBuffer);

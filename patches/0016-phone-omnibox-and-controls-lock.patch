@@ -3,19 +3,19 @@ Subject: [PATCH] Keep the phone omnibox and lock browser controls while accessib
 
 ---
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
-index 361adc0..6f68e07 100644
+index d3c6b8d..f5d4e07 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
-@@ -23,7 +23,7 @@ import org.chromium.build.annotations.Nullable;
- import org.chromium.cc.input.BrowserControlsState;
+@@ -28,7 +28,7 @@ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsUtils;
  import org.chromium.chrome.browser.device.DeviceClassManager;
  import org.chromium.chrome.browser.flags.ChromeFeatureList;
 -import org.chromium.chrome.browser.util.ChromeAccessibilityUtil;
 +import org.chromium.ui.accessibility.AccessibilityState;
  import org.chromium.components.browser_ui.util.BrowserControlsVisibilityDelegate;
- import org.chromium.components.dom_distiller.core.DomDistillerUrlUtils;
  import org.chromium.components.embedder_support.util.UrlUtilities;
-@@ -251,7 +251,12 @@ public class TabStateBrowserControlsVisibilityDelegate extends BrowserControlsVi
+ import org.chromium.components.security_state.SecurityStateModel;
+@@ -270,7 +270,12 @@ public class TabStateBrowserControlsVisibilityDelegate extends BrowserControlsVi
          }
          // TODO(tedchoc): AccessibilityUtil and DeviceClassManager checks do not belong in Tab
          //                logic.  They should be moved to application level checks.
@@ -30,10 +30,10 @@ index 361adc0..6f68e07 100644
              flags |= (1 << (int) LockReason.A11Y_ENABLED);
          }
 diff --git a/components/omnibox/browser/autocomplete_result.cc b/components/omnibox/browser/autocomplete_result.cc
-index 0b24734..a6365fe 100644
+index 3d652e5..a96fa4b 100644
 --- a/components/omnibox/browser/autocomplete_result.cc
 +++ b/components/omnibox/browser/autocomplete_result.cc
-@@ -79,7 +79,8 @@ using AutocompleteMatchType = omnibox::AutocompleteMatchType;
+@@ -80,7 +80,8 @@ using AutocompleteMatchType = omnibox::AutocompleteMatchType;
  namespace {
  
  constexpr bool is_android_any = !!BUILDFLAG(IS_ANDROID);
@@ -44,7 +44,7 @@ index 0b24734..a6365fe 100644
  constexpr bool is_ios = !!BUILDFLAG(IS_IOS);
  constexpr bool is_desktop = !(is_android_mobile || is_ios);
 diff --git a/components/omnibox/browser/zero_suggest_verbatim_match_provider.cc b/components/omnibox/browser/zero_suggest_verbatim_match_provider.cc
-index f377592..e926dd4 100644
+index 70c99f4..540d688 100644
 --- a/components/omnibox/browser/zero_suggest_verbatim_match_provider.cc
 +++ b/components/omnibox/browser/zero_suggest_verbatim_match_provider.cc
 @@ -28,7 +28,8 @@
